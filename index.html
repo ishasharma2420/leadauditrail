@@ -115,12 +115,6 @@ const URGENCY = {
   'recent visit': { tone:'warn', text:"Visited the website in the last 24 hours. Call while it's warm.", expireMin:1440 }
 };
 
-// Flash education intent score adjustments (deterministic, from the Flash scoring spec)
-const INTENT_ADJ = {
-  'admissions inquiry':8, 'fees & financial aid':5, 'eligibility check':4, 'program selection':3,
-  'career outcomes':2, 'counselling request':1, 'campus & experience':0, 'general inquiry':0, 'early research':-5
-};
-
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const val = (d,k) => { const v = d && d[k]; const s = v==null ? '' : String(v).trim();
@@ -205,14 +199,12 @@ function flashPanel(d){
   if(!any){
     inner = `<div class="empty">Analysis pending. Flash scores the student within 60 seconds of the next inquiry.</div>`;
   } else {
-    const adj = INTENT_ADJ[intent.toLowerCase()];
     const n = parseFloat(score);
     toggle = (score && !isNaN(n)) ? `<button class="link" id="flashToggle">${scoreHidden?'Show score':'Hide score'}</button>` : '';
     inner = urgencyAlert(d) + `
       <div class="tiles">
         ${(!scoreHidden && score && !isNaN(n)) ? `<div class="tile"><div class="n">${Math.round(n)}</div><div class="l">AI Readiness Score</div></div>` : ''}
         <div class="tile"><div class="n ${bandTone(band)}">${band ? esc(band) : DASH}</div><div class="l">Readiness Bucket</div></div>
-        ${adj!==undefined ? `<div class="tile"><div class="n">${adj>0?'+':''}${adj}</div><div class="l">Intent Signal (pts)</div></div>` : ''}
       </div>
       <div class="props">
         ${prop('Detected Intent', esc(intent))}
